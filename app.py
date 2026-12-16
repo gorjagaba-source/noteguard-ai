@@ -1030,3 +1030,153 @@ st.markdown(
     '</div>',
     unsafe_allow_html=True
 )
+from pathlib import Path
+
+with evaluation:
+    st.divider()
+
+    st.markdown(
+        '<div class="eyebrow">RESEARCH / PERFORMANCE BENCHMARK</div>',
+        unsafe_allow_html=True
+    )
+
+    st.header("Measuring clinical integrity.")
+
+    st.caption(
+        "December 2026 / Gemini 3.5 Flash Lite / "
+        "Preliminary five-case evaluation"
+    )
+
+    benchmark_path = (
+        Path(__file__).resolve().parent
+        / "NoteGuard_Evaluation 2.json"
+    )
+
+    try:
+        with benchmark_path.open(
+            "r", encoding="utf-8"
+        ) as file:
+            benchmark = json.load(file)
+
+        tp = sum(
+            r["true_positives"] for r in benchmark
+        )
+
+        fp = sum(
+            r["false_positives"] for r in benchmark
+        )
+
+        fn = sum(
+            r["false_negatives"] for r in benchmark
+        )
+
+        precision = tp / (tp + fp) if tp + fp else 0
+        recall = tp / (tp + fn) if tp + fn else 0
+
+        f1 = (
+            2 * tp / (2 * tp + fp + fn)
+            if 2 * tp + fp + fn else 0
+        )
+
+        a, b, c, d = st.columns(4)
+
+        a.metric("Precision", f"{precision:.1%}")
+        b.metric("Recall", f"{recall:.1%}")
+        c.metric("F1 score", f"{f1:.1%}")
+        d.metric("Cases evaluated", len(benchmark))
+
+        st.caption(
+            "Manually scored fictional cases. "
+            "Neurological scoring remains provisional."
+        )
+
+        with st.container(border=True):
+
+            st.subheader("Detection performance")
+
+            for record in benchmark:
+
+                name = record["case"]
+                detected = record["true_positives"]
+                missed = record["false_negatives"]
+                false = record["false_positives"]
+                total = detected + missed
+
+                st.markdown(f"**{safe(name)}**")
+
+                if total:
+
+                    rate = detected / total
+
+                    st.markdown(
+                        f'<div style="background:#E5EAE5;'
+                        'height:9px;border-radius:6px;'
+                        'overflow:hidden;">'
+                        f'<div style="width:{rate*100}%;'
+                        'background:#53796B;height:9px;">'
+                        '</div></div>',
+                        unsafe_allow_html=True
+                    )
+
+                    st.caption(
+                        f"{detected} of {total} "
+                        f"discrepancies detected "
+                        f"/ {rate:.1%} recall"
+                    )
+
+                else:
+
+                    st.caption(
+                        f"No expected discrepancies / "
+                        f"{false} false positives"
+                    )
+
+        st.subheader("Benchmark overview")
+
+        x, y, z = st.columns(3)
+
+        x.metric("Correct detections", tp)
+        y.metric("Missed discrepancies", fn)
+        z.metric("False positives", fp)
+
+        st.subheader("Research insights")
+
+        st.write(
+            "The preliminary evaluation suggests that "
+            "clinical omissions may be more challenging "
+            "to detect than explicit contradictions."
+        )
+
+        st.write(
+            "The accurate documentation case produced "
+            "no false-positive findings in this test."
+        )
+
+        st.subheader("Limitations")
+
+        st.write(
+            "- Small dataset of five fictional cases.\n"
+            "- Manual scoring against reference findings.\n"
+            "- Neurological findings require verification.\n"
+            "- Single-run evaluation of one model.\n"
+            "- No independent clinical validation.\n"
+            "- Results cannot establish real-world safety."
+        )
+
+        st.download_button(
+            "Download benchmark dataset",
+            data=json.dumps(benchmark, indent=2),
+            file_name="NoteGuard_Benchmark.json",
+            mime="application/json",
+            key="permanent_benchmark_download"
+        )
+
+        st.caption(
+            "Independent research by Gorja Gaba, MBBS"
+        )
+
+    except Exception:
+        st.info(
+            "The saved benchmark dataset could not "
+            "be loaded."
+        )
