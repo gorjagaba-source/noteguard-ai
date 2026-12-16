@@ -1,0 +1,37 @@
+[
+  {
+    "model": "gemini-3.5-flash-lite",
+    "case": "Respiratory consultation",
+    "true_positives": 3,
+    "false_positives": 0,
+    "false_negatives": 0
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "case": "Medication documentation",
+    "true_positives": 2,
+    "false_positives": 0,
+    "false_negatives": 1
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "case": "Neurological consultation",
+    "true_positives": 2,
+    "false_positives": 0,
+    "false_negatives": 3
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "case": "Dermatology consultation",
+    "true_positives": 5,
+    "false_positives": 0,
+    "false_negatives": 0
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "case": "Accurate documentation",
+    "true_positives": 0,
+    "false_positives": 0,
+    "false_negatives": 0
+  }
+]
