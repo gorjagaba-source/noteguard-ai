@@ -374,11 +374,10 @@ st.markdown(
 
 st.caption("Independent research prototype / Version 2.1")
 
-st.warning(
-    "For adults and fictional clinical data only. "
-    "Inputs are processed by Google Gemini. "
-    "Never submit real patient information. "
-    "Not intended for clinical decision-making."
+st.markdown(
+    "**Try NoteGuard with your own test case.** "
+    "Compare a consultation transcript with its generated clinical note "
+    "to identify potential omissions, contradictions and unsupported findings."
 )
 
 workspace, evaluation, methodology = st.tabs([
@@ -392,8 +391,7 @@ with workspace:
     st.header("Documentation audit")
 
     st.caption(
-        "Compare the original encounter with its "
-        "generated clinical documentation."
+        "Enter your own test documents or load a demonstration case below."
     )
 
     with st.container(border=True):
@@ -408,6 +406,11 @@ with workspace:
             st.session_state.note = CASES[selected][1]
             st.session_state.pop("audit", None)
 
+        st.caption(
+            "Privacy: Use test examples only; do not enter real patient records. "
+            "Inputs are processed by Google Gemini. Not for clinical decision-making."
+        )
+
         left, right = st.columns(2)
 
         with left:
@@ -420,7 +423,7 @@ with workspace:
                 height=230,
                 max_chars=5000,
                 label_visibility="collapsed",
-                placeholder="Enter fictional transcript..."
+                placeholder="Paste or type a consultation transcript..."
             )
 
         with right:
@@ -433,12 +436,12 @@ with workspace:
                 height=230,
                 max_chars=5000,
                 label_visibility="collapsed",
-                placeholder="Enter fictional clinical note..."
+                placeholder="Paste or type the corresponding clinical note..."
             )
 
         confirmed = st.checkbox(
-            "I am 18 or older and confirm both "
-            "documents contain only fictional information."
+            "I am 18 or older and confirm these are test examples, "
+            "not real patient records."
         )
 
         if st.button(
@@ -450,7 +453,7 @@ with workspace:
             st.session_state.pop("audit", None)
 
             if not confirmed:
-                st.warning("Please confirm fictional data only.")
+                st.warning("Please confirm the test-data and privacy requirements to continue.")
 
             elif not transcript.strip() or not note.strip():
                 st.warning("Please enter both documents.")
